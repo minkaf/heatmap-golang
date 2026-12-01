@@ -18,12 +18,12 @@ func linearNorm[T Number](min, max, value T) float32 {
 	return float32(value-min) / float32(max-min)
 }
 
-func generateData(row, col int, max float32) [][]float32 {
+func generateData(row, col int, min, max float32) [][]float32 {
 	var data [][]float32
 	for range row {
 		var rowData []float32
 		for range col {
-			rand := rand.Float32() * max
+			rand := rand.Float32() * (max - min) + min
 			rowData = append(rowData, rand)
 		}
 		data = append(data, rowData)
@@ -59,8 +59,11 @@ func getMinMaxData(data [][]float32) (float32, float32) {
 }
 
 func main() {
-	var dataMax float32 = 30000
-	data := generateData(30, 90, dataMax)
+	var dataMax float32 = 1000
+	var dataMin float32 = 200
+	dataRow := 30
+	dataCol := 90
+	data := generateData(dataRow, dataCol, dataMin, dataMax)
 	min, max := getMinMaxData(data)
 	var norms [][]float32
 	for i := range data {
