@@ -1,0 +1,88 @@
+package main
+
+import (
+	"fmt"
+	"log"
+	"math/rand"
+)
+
+type Number interface {
+	/* Could add more number type, too lazy */
+	~int | ~float32
+}
+
+func linearNorm[T Number](min, max, value T) float32 {
+	if max == min {
+		return 0
+	}
+	return float32(value-min) / float32(max-min)
+}
+
+func generateData(row, col int, max float32) [][]float32 {
+	var data [][]float32
+	for range row {
+		var rowData []float32
+		for range col {
+			rand := rand.Float32() * max
+			rowData = append(rowData, rand)
+		}
+		data = append(data, rowData)
+	}
+	return data
+}
+
+func minmax[T Number](iterable []T) (T, T) {
+	if len(iterable) < 1 {
+		log.Fatal("argument for max() cannot be empty")
+	}
+	max := iterable[0]
+	min := iterable[0]
+	for _, n := range iterable[1:] {
+		if n > max {
+			max = n
+		} 
+		if n < min {
+			min = n
+		}
+	}
+	return min, max
+}
+
+func getMinMaxData(data [][]float32) (float32, float32) {
+	var flat []float32
+	for row := range data {
+		for _, col := range data[row] {
+			flat = append(flat, col)
+		}
+	}
+	return minmax(flat)
+}
+
+func main() {
+	var dataMax float32 = 30000
+	data := generateData(30, 90, dataMax)
+	min, max := getMinMaxData(data)
+	var norms [][]float32
+	for i := range data {
+		var norm []float32
+		for _, col := range data[i] {
+			norm = append(norm, linearNorm(min, max, col))
+		}
+		norms = append(norms, norm)
+	}
+
+	for i := 0; i < len(norms)-2; i += 2 {
+		row1 := norms[i]
+		row2 := norms[i+1]
+		for j := range row1 {
+			saturationFg := row1[j]
+			saturationBg := row2[j]
+			baseColor := newColor(255, 100, 25)
+			fg := baseColor.normalize(saturationFg)
+			bg := baseColor.normalize(saturationBg)
+			block := getHalfBlock(fg, bg)
+			fmt.Print(block)
+		}
+		fmt.Println()
+	}
+}
