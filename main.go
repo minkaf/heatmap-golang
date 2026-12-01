@@ -18,12 +18,16 @@ func linearNorm[T Number](min, max, value T) float32 {
 	return float32(value-min) / float32(max-min)
 }
 
+func randomRange[T Number](min, max T) float32 {
+	return rand.Float32()*float32((max-min)) + float32(min)
+}
+
 func generateData(row, col int, min, max float32) [][]float32 {
 	var data [][]float32
 	for range row {
 		var rowData []float32
 		for range col {
-			rand := rand.Float32() * (max - min) + min
+			rand := randomRange(min, max)
 			rowData = append(rowData, rand)
 		}
 		data = append(data, rowData)
@@ -40,7 +44,7 @@ func minmax[T Number](iterable []T) (T, T) {
 	for _, n := range iterable[1:] {
 		if n > max {
 			max = n
-		} 
+		}
 		if n < min {
 			min = n
 		}
@@ -74,13 +78,16 @@ func main() {
 		norms = append(norms, norm)
 	}
 
+	rRandom := int(randomRange(0, 255))
+	gRandom := int(randomRange(0, 255))
+	bRandom := int(randomRange(0, 255))
 	for i := 0; i < len(norms)-2; i += 2 {
 		row1 := norms[i]
 		row2 := norms[i+1]
 		for j := range row1 {
 			saturationFg := row1[j]
 			saturationBg := row2[j]
-			baseColor := newColor(255, 100, 25)
+			baseColor := newColor(rRandom, gRandom, bRandom)
 			fg := baseColor.normalize(saturationFg)
 			bg := baseColor.normalize(saturationBg)
 			block := getHalfBlock(fg, bg)
